@@ -14,19 +14,25 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve uploaded static assets (audio, images, recordings)
+// Directory definitions
 const backendPublicDir = path.join(__dirname, 'public');
 const frontendPublicDir = path.join(__dirname, '../frontend/public');
 
-// Serve static files from backend/public directory (includes HTML test files)
+// Serve static files from backend/public directory (e.g., backend/public)
 app.use(express.static(backendPublicDir));
-// Serve audio files from backend/public/audio (where our music files are stored)
+
+// Serve audio music files (for regular music tracks, not podcasts)
 app.use('/audio', express.static(path.join(backendPublicDir, 'audio')));
-// Serve images and recordings from frontend/public (for user uploads)
+
+// Serve images and recordings from frontend/public (for user uploads, e.g. avatars, karaoke)
 app.use('/images', express.static(path.join(frontendPublicDir, 'images')));
 app.use('/recordings', express.static(path.join(frontendPublicDir, 'recordings')));
 
-// Routes
+// ------ Podcasts static serving ------
+// This line is CRITICAL for exposing podcasts as /podcast-files/<filename>
+app.use('/podcast-files', express.static(path.join(backendPublicDir, 'podcasts')));
+
+// All API Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/music', require('./routes/music'));
@@ -39,6 +45,10 @@ app.use('/api/karaoke', require('./routes/karaoke'));
 app.use('/api/download', require('./routes/download'));
 app.use('/api/spotify', require('./routes/spotify'));
 app.use('/api/lyrics', require('./routes/lyrics'));
+
+// ------ Podcasts API route (metadata + upload endpoint) ------
+const podcastRoutes = require('./routes/podcasts'); // <-- make sure file name matches routes/podcasts.js
+app.use('/api/podcasts', podcastRoutes);
 
 // MongoDB connection
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/musiccc', {
@@ -60,7 +70,6 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

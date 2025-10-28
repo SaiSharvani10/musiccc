@@ -1,15 +1,16 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Home, Music, List, Search, Settings, LogOut, User, Heart, Users, Clock, Calendar, Mic } from 'lucide-react';
+import { Home, Music, List, Search, Settings, LogOut, User, Heart, Users, Clock, Calendar, Mic, Podcast } from 'lucide-react';
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Map main routes with their navigation targets
   const menuItems = [
-    { id: 'discover', label: 'Discover', icon: Home },
+    { id: 'discover', label: 'Discover', icon: Home, isRoute: true, route: '/dashboard' },
     { id: 'recently-played', label: 'Recently Played', icon: Clock },
     { id: 'playlists', label: 'Playlists', icon: List, isRoute: true, route: '/playlists' },
     { id: 'karaoke-library', label: 'Karaoke Library', icon: Mic },
@@ -18,18 +19,22 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
     { id: 'events', label: 'Events', icon: Calendar },
     { id: 'artists', label: 'Browse Artists', icon: Users },
     { id: 'following', label: 'Following', icon: Heart },
+    { id: 'podcasts', label: 'Podcasts', icon: Podcast, isRoute: true, route: '/podcasts' },
   ];
 
   const handleMenuClick = (item) => {
     if (item.isRoute) {
-      navigate(item.route);
+      setActiveTab(item.id);       // highlight tab
+      navigate(item.route);        // navigate via router
     } else {
       setActiveTab(item.id);
+      // For non-route things, can open modals/views if needed
     }
   };
 
   const handleLogout = () => {
     logout();
+    navigate('/login');           // redirect to login after logout
   };
 
   return (
@@ -43,18 +48,23 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           <span className="text-xl font-bold text-white">MusicHub Pro</span>
         </div>
       </div>
-
+      
       {/* Navigation */}
       <nav className="flex-1 px-4 py-6 overflow-y-auto">
         <ul className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
+            // Use both location.pathname and activeTab for styles
+            const isActive =
+              (item.isRoute && location.pathname === item.route) ||
+              (!item.isRoute && activeTab === item.id);
+
             return (
               <li key={item.id}>
                 <button
                   onClick={() => handleMenuClick(item)}
                   className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-all duration-200 ${
-                    (item.isRoute && location.pathname === item.route) || (!item.isRoute && activeTab === item.id)
+                    isActive
                       ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
                       : 'text-slate-300 hover:bg-slate-700/50 hover:text-white'
                   }`}
@@ -67,7 +77,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           })}
         </ul>
       </nav>
-
+      
       {/* Bottom Section */}
       <div className="p-4 border-t border-gray-700">
         <div className="space-y-2">
@@ -82,7 +92,6 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
             <User className="h-5 w-5 mr-3" />
             Profile
           </button>
-          
           <button
             onClick={() => setActiveTab('settings')}
             className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-all duration-200 ${
@@ -94,7 +103,6 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
             <Settings className="h-5 w-5 mr-3" />
             Settings
           </button>
-
           <button
             onClick={handleLogout}
             className="w-full flex items-center px-4 py-3 rounded-lg text-left text-slate-300 hover:bg-red-600/20 hover:text-red-400 transition-all duration-200"

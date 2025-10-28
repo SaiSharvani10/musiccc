@@ -13,6 +13,7 @@ import ArtistUpload from './pages/ArtistUpload';
 import Dashboard from './pages/Dashboard';
 import ArtistDashboard from './pages/ArtistDashboard';
 import PlaylistsPage from './pages/PlaylistsPage';
+import Podcasts from './pages/Podcasts';      // <-- Add this import
 import './index.css';
 
 function App() {
@@ -88,6 +89,14 @@ function App() {
                   <ArtistRoute>
                     <ArtistDashboard />
                   </ArtistRoute>
+                }
+              />
+              <Route
+                path="/podcasts"
+                element={
+                  <ProtectedRoute>
+                    <Podcasts />
+                  </ProtectedRoute>
                 }
               />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
